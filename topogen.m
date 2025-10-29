@@ -1,22 +1,15 @@
-% -----------------------------------------------------------------
-% SCRIPT: topogen.m (VERSIÓN FINAL)
-% -----------------------------------------------------------------
-% Genera K topologías usando N y lambda FIJOS (N=40, L=0.10)
-% y la función 'generateOneTopology' basada en 'sprand'.
-% Guarda el estado del RNG para reproducibilidad total.
-% -----------------------------------------------------------------
+% Aqui separe la parte de generacion de topos (copy del archivo anterior de topos)
 
 clear; 
 clc; 
 close all; 
 
-%% Parámetros de Simulación (Fijos, según la "fuente de verdad")
-rng(123);                             % Fija la semilla para reproducibilidad
-N = 40;                               % Número de nodos FIJO
-lambda = 0.10;                        % Densidad FIJA
-K = 100;                              % Número de topologías
+rng(123);                             
+N = 40;                               
+lambda = 0.10;                        
+K = 100;                              
 
-fprintf('Iniciando generación de %d topologías (desde topogen.m)...\n', K);
+fprintf('Iniciando generacion de %d topologias (desde topogen.m)...\n', K);
 fprintf('Parámetros FIJOS: N=%d, lambda=%f\n', N, lambda);
 
 %% Generación de Topologías
@@ -30,27 +23,18 @@ for i = 1:K
     end
 end
 
-%% Guardar el estado del RNG
-% Esto es crucial para que 'spectralcluster' en el siguiente
-% script se comporte de forma idéntica.
 rng_state = rng;
 
 %% Guardado del Dataset
 nombre_archivo = 'dataset_topologias.mat';
-% Guardamos las topologías, los parámetros y el estado del RNG
+% Esto se manda a routingovelaps.m
 save(nombre_archivo, 'topos', 'N', 'lambda', 'K', 'rng_state');
 
 fprintf('--------------------------------------------------\n');
-fprintf('¡Éxito! Se guardaron %d topologías en el archivo:\n%s\n', K, nombre_archivo);
+fprintf('¡Éxito! Topologias en el archivo:\n%s\n', K, nombre_archivo);
 fprintf('--------------------------------------------------\n');
 
-
-%% -----------------------------------------------------------------
-%  FUNCIONES AUXILIARES (¡AHORA SÍ, LA VERSIÓN 'sprand'!)
-%  -----------------------------------------------------------------
-
 function topo = generateOneTopology(N, lambda)
-    % (Función textual de la "fuente de verdad")
     while true
         U = sprand(N, N, lambda);
         U = triu(U, 1);                 
@@ -73,7 +57,7 @@ function topo = generateOneTopology(N, lambda)
     lambdas = reachCounts / (N-1);
     connectivity_pct = mean(lambdas);
 
-    % Guardamos la información en la estructura
+    % Guarda la información en la estructura
     topo.G = G;
     topo.gateway = []; 
     topo.N = N;

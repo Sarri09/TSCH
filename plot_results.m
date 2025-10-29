@@ -1,13 +1,3 @@
-% -----------------------------------------------------------------
-% SCRIPT: plot_results.m
-% -----------------------------------------------------------------
-% PASO 3: EVALUACIÓN Y GRÁFICOS
-%
-% Este script carga los resultados finales de la simulación 
-% ('dataset_metricas_spectral_degree.mat') y genera gráficos
-% y estadísticas agregadas sobre las métricas de rendimiento.
-% -----------------------------------------------------------------
-
 clear; 
 clc; 
 close all;

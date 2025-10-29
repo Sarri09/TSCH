@@ -1,38 +1,30 @@
-% -----------------------------------------------------------------
-% SCRIPT: routingoverlaps.m (CORRECCIÓN FINAL)
-% -----------------------------------------------------------------
-% Corregido el error de "Output argument not assigned".
-% -----------------------------------------------------------------
-
 clear; 
 clc; 
 close all;
 
-%% Parámetros de Análisis
 k = 5; % Número de gateways
 
-%% Paso 1: Cargar el Dataset de Topologías
 nombre_archivo_in = 'dataset_topologias.mat';
 
 if ~exist(nombre_archivo_in, 'file')
-    fprintf('Error: No se encuentra el archivo "%s".\n', nombre_archivo_in);
+    fprintf('No se encuentra el archivo "%s".\n', nombre_archivo_in);
     return;
 end
 
-% Cargamos 'topos', 'N', 'lambda', 'K', y 'rng_state'
+% Carga 'topos', 'N', 'lambda', 'K', y 'rng_state'
 load(nombre_archivo_in); 
-fprintf('Dataset cargado. Procesando %d topologías...\n', K);
+fprintf('Procesando %d topologías...\n', K);
 
-%% Paso 2: Restaurar el estado del RNG
 rng(rng_state);
 
-%% Paso 3: Procesar cada topología
+%% Procesa cada topologia a continuacion
 topos_procesados = cell(1, K);
 all_avg_hops = zeros(1, K);
 all_overlaps = zeros(1, K);
 all_gateways = cell(1, K); 
 console_output = cell(K, 1);
 
+% Copiar logica de antes pero trabajando con otros archivos (los 3 archivos)
 for i = 1:K
     topo_actual = topos{i};
     G = topo_actual.G;
@@ -41,11 +33,11 @@ for i = 1:K
     
     [avg_hops, overlap_count, all_paths] = calculateMetrics_Final(G, gateways, N);
     
-    % Guardar resultados
+    % Guarda resultados
     topo_actual.gateways = gateways;
     topo_actual.metrics.avg_hops = avg_hops;
     topo_actual.metrics.overlap_count = overlap_count;
-    topo_actual.metrics.all_paths_to_gw = all_paths; % Ahora 'all_paths' sí tiene valor
+    topo_actual.metrics.all_paths_to_gw = all_paths;
     
     topos_procesados{i} = topo_actual;
     all_avg_hops(i) = avg_hops;
@@ -58,14 +50,14 @@ for i = 1:K
 
 end
 
-%% Paso 4: Guardar el nuevo Dataset
+%% Guarda el nuevo Dataset
 nombre_archivo_out = 'dataset_metricas_spectral_degree.mat';
 save(nombre_archivo_out, 'topos_procesados', 'K', 'N', 'lambda', 'k', ...
      'all_avg_hops', 'all_overlaps', 'all_gateways', 'console_output');
 
 fprintf('--------------------------------------------------\n');
-fprintf('¡Procesamiento completado!\n');
-fprintf('Resultados guardados en: %s\n', nombre_archivo_out);
+fprintf('Exito!\n');
+fprintf('Archivo generado: %s\n', nombre_archivo_out);
 fprintf('--------------------------------------------------\n');
 fprintf('Resumen de métricas (promedio de %d topologías):\n', K);
 fprintf('  - Saltos promedio: %.6f\n', mean(all_avg_hops));
@@ -73,12 +65,9 @@ fprintf('  - Overlaps (original): %.0f\n', mean(all_overlaps));
 fprintf('--------------------------------------------------\n');
 
 
-%% -----------------------------------------------------------------
-%  FUNCIONES AUXILIARES (COPIADAS TEXTUALMENTE)
-%  -----------------------------------------------------------------
-
+% Funciones textuales del archivo 
 function [gateways, console_str] = selecMultigateway_Final(G, k, i)
-    % (Función textual de la "fuente de verdad")
+
     A = adjacency(G);     
     idx = spectralcluster(A, k);                      
     C_deg = centrality(G, 'degree');                 
@@ -99,12 +88,11 @@ end
 
 
 function [avg_hops, overlap_count, all_paths] = calculateMetrics_Final(G, gateways, N)
-    % (Función textual de la "fuente de verdad")
     
     k = numel(gateways); % k=5
     paths = cell(1,N);
     
-    % 1. Cálculo de rutas (con el bucle gi=1:k)
+    % Calculo de rutas (con el bucle gi=1:k)
     for v = 1:N
         bestDist = Inf;
         bestPath = [];
@@ -131,11 +119,11 @@ function [avg_hops, overlap_count, all_paths] = calculateMetrics_Final(G, gatewa
         paths{v} = bestPath;
     end
     
-    % 2. Métrica de Saltos
+    % Métrica de Saltos
     hops = cellfun(@(p) numel(p)-1, paths);
     avg_hops = mean(hops);
     
-    % 3. Métrica de Overlaps (SIN 'setdiff')
+    % Métrica de Overlaps
     ov = 0;
     for a = 1:N-1
         for b = a+1:N
@@ -143,9 +131,5 @@ function [avg_hops, overlap_count, all_paths] = calculateMetrics_Final(G, gatewa
         end
     end
     overlap_count = ov;
-
-    % ¡¡¡AQUÍ ESTÁ LA CORRECCIÓN!!!
-    % Asignamos la variable interna 'paths' a la
-    % variable de salida 'all_paths'.
     all_paths = paths; 
 end

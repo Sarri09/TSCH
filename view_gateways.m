@@ -1,11 +1,3 @@
-% -----------------------------------------------------------------
-% SCRIPT: view_gateways.m (VERSIÓN FINAL)
-% -----------------------------------------------------------------
-% Carga los resultados de 'routingoverlaps.m' y
-% 1. Muestra las 100 topologías con gateways en rojo.
-% 2. Imprime en consola la salida idéntica a la original.
-% -----------------------------------------------------------------
-
 clear; 
 clc; 
 close all; % Cierra todas las figuras anteriores
